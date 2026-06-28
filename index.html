@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strategic Defence Review 2025 — Making Britain Safer</title>
+<meta name="description" content="An unofficial interactive summary of the UK Strategic Defence Review 2025: Making Britain Safer — secure at home, strong abroad.">
+<style>
+/* ─── DESIGN TOKENS ─────────────────────────────────────────── */
+:root {
+  --bg: #060c14;
+  --bg-mid: #0c1828;
+  --accent: #35e3ff;
+  --accent-dim: #1b6f86;
+  --accent-glow: rgba(53,227,255,.25);
+  --warn: #ffb13b;
+  --alert: #ff5a5a;
+  --ink: #d6e6f2;
+  --ink-dim: #7e93a6;
+  --grid: rgba(53,227,255,.08);
+  --grid-strong: rgba(53,227,255,.15);
+  --mono: ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace;
+  --sans: ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --hud: "Chakra Petch",var(--mono);
+  --dur: 600ms;
+  --ease: cubic-bezier(.16,1,.3,1);
+}
+
+/* ─── RESET ─────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  overflow-x:hidden;
+  line-height:1.6;
+}
+h1,h2,h3{font-family:var(--hud);text-transform:uppercase;letter-spacing:.08em;line-height:1.2}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;height:auto;display:block}
+ul{list-style:none}
+
+/* ─── SCROLL CONTAINER ───────────────────────────────────────── */
+#scroll-container{
+  height:100svh;
+  overflow-y:scroll;
+  scroll-snap-type:y proximity;
+  scroll-behavior:smooth;
+  position:relative;
+}
+
+/* ─── GLOBAL GRID OVERLAY ────────────────────────────────────── */
+#grid-overlay{
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:1000;
+  background-image:
+    repeating-linear-gradient(0deg,var(--grid) 0,var(--grid) 1px,transparent 1px,transparent 60px),
+    repeating-linear-gradient(90deg,var(--grid) 0,var(--grid) 1px,transparent 1px,transparent 60px);
+  animation:scanlines 8s linear infinite;
+}
+@keyframes scanlines{
+  0%{background-position:0 0,0 0}
+  100%{background-position:0 60px,0 0}
+}
+
+/* ─── TELEMETRY RAIL (right side) ───────────────────────────── */
+#telemetry-rail{
+  position:fixed;right:1.25rem;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  z-index:2000;
+}
+.dot-nav-item{
+  width:8px;height:8px;
+  border:1px solid var(--accent-dim);
+  border-radius:50%;
+  cursor:pointer;
+  transition:all .3s var(--ease);
+  position:relative;
+}
+.dot-nav-item.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  box-shadow:0 0 8px var(--accent);
+}
+.dot-nav-item:hover{
+  border-color:var(--accent);
+  background:var(--accent-dim);
+}
+.dot-nav-item[data-label]::before{
+  content:attr(data-label);
+  position:absolute;right:calc(100% + .5rem);top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:.6rem;color:var(--ink-dim);
+  white-space:nowrap;opacity:0;transition:opacity .2s;
+}
+.dot-nav-item:hover[data-label]::before{opacity:1}
+
+/* ─── PROGRESS BAR ───────────────────────────────────────────── */
+#progress-bar{
+  position:fixed;top:0;left:0;
+  height:2px;width:0%;
+  background:linear-gradient(90deg,var(--accent-dim),var(--accent));
+  box-shadow:0 0 8px var(--accent);
+  z-index:2001;
+  transition:width .4s var(--ease);
+}
+#stage-counter{
+  position:fixed;bottom:1.25rem;right:1.25rem;
+  font-family:var(--mono);font-size:.7rem;color:var(--ink-dim);
+  z-index:2000;letter-spacing:.12em;
+}
+
+/* ─── STAGE BASE ─────────────────────────────────────────────── */
+.stage{
+  min-height:100svh;
+  scroll-snap-align:start;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  padding:3rem 1.5rem;
+  overflow:hidden;
+}
+.stage::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 50%,var(--bg-mid),var(--bg));
+  z-index:0;
+}
+
+/* ─── CONTENT PANEL ──────────────────────────────────────────── */
+.panel{
+  position:relative;z-index:10;
+  max-width:900px;width:100%;
+  padding:2.5rem 2rem;
+}
+
+/* ─── CORNER BRACKETS ────────────────────────────────────────── */
+.panel::before,.panel::after,
+.panel>.bracket-bl,.panel>.bracket-br{
+  content:'';position:absolute;
+  width:20px;height:20px;
+  border-color:var(--accent-dim);
+  border-style:solid;
+  transition:border-color .6s,opacity .6s;
+  opacity:0;
+}
+.panel::before{top:0;left:0;border-width:2px 0 0 2px}
+.panel::after {top:0;right:0;border-width:2px 2px 0 0}
+.panel>.bracket-bl{bottom:0;left:0;border-width:0 0 2px 2px}
+.panel>.bracket-br{bottom:0;right:0;border-width:0 2px 2px 0}
+.stage.in-view .panel::before,
+.stage.in-view .panel::after,
+.stage.in-view .panel .bracket-bl,
+.stage.in-view .panel .bracket-br{
+  opacity:1;border-color:var(--accent-dim);
+}
+
+/* ─── EYEBROW LABELS ─────────────────────────────────────────── */
+.eyebrow{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.18em;
+  color:var(--accent-dim);text-transform:uppercase;
+  margin-bottom:.5rem;
+  opacity:0;transform:translateX(-12px);
+  transition:opacity .4s var(--ease),transform .4s var(--ease);
+}
+.stage.in-view .eyebrow{opacity:1;transform:translateX(0)}
+
+/* ─── HEADLINE ───────────────────────────────────────────────── */
+.headline{
+  font-size:clamp(1.6rem,4vw,2.8rem);
+  color:var(--accent);
+  margin-bottom:.75rem;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .5s var(--ease) .1s,transform .5s var(--ease) .1s;
+}
+.stage.in-view .headline{opacity:1;transform:translateY(0)}
+
+/* ─── STANDFIRST ─────────────────────────────────────────────── */
+.standfirst{
+  font-size:1.1rem;color:var(--ink);
+  margin-bottom:1.5rem;max-width:65ch;
+  opacity:0;transform:translateY(12px);
+  transition:opacity .5s var(--ease) .2s,transform .5s var(--ease) .2s;
+}
+.stage.in-view .standfirst{opacity:1;transform:translateY(0)}
+
+/* ─── BULLET LIST ────────────────────────────────────────────── */
+.bullets{display:flex;flex-direction:column;gap:.6rem}
+.bullets li{
+  display:flex;gap:.75rem;align-items:flex-start;
+  font-size:.95rem;color:var(--ink);
+  opacity:0;transform:translateX(-10px);
+  transition:opacity .4s var(--ease),transform .4s var(--ease);
+}
+.bullets li::before{
+  content:'▸';color:var(--accent);flex-shrink:0;margin-top:.05em;
+}
+.stage.in-view .bullets li:nth-child(1){opacity:1;transform:none;transition-delay:.3s}
+.stage.in-view .bullets li:nth-child(2){opacity:1;transform:none;transition-delay:.4s}
+.stage.in-view .bullets li:nth-child(3){opacity:1;transform:none;transition-delay:.5s}
+.stage.in-view .bullets li:nth-child(4){opacity:1;transform:none;transition-delay:.6s}
+.stage.in-view .bullets li:nth-child(5){opacity:1;transform:none;transition-delay:.7s}
+.stage.in-view .bullets li:nth-child(6){opacity:1;transform:none;transition-delay:.8s}
+
+/* ─── SOURCE CITE ────────────────────────────────────────────── */
+.source-cite{
+  margin-top:1.5rem;
+  font-family:var(--mono);font-size:.6rem;
+  color:var(--ink-dim);letter-spacing:.1em;
+  border-left:2px solid var(--accent-dim);
+  padding-left:.6rem;
+}
+
+/* ─── STAT COUNTER ───────────────────────────────────────────── */
+.stat-block{
+  display:flex;flex-wrap:wrap;gap:2rem;margin:1.5rem 0;
+}
+.stat-item{
+  text-align:center;
+  opacity:0;transform:scale(.9);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.stage.in-view .stat-item:nth-child(1){opacity:1;transform:scale(1);transition-delay:.3s}
+.stage.in-view .stat-item:nth-child(2){opacity:1;transform:scale(1);transition-delay:.45s}
+.stage.in-view .stat-item:nth-child(3){opacity:1;transform:scale(1);transition-delay:.6s}
+.stage.in-view .stat-item:nth-child(4){opacity:1;transform:scale(1);transition-delay:.75s}
+.stage.in-view .stat-item:nth-child(5){opacity:1;transform:scale(1);transition-delay:.9s}
+.stage.in-view .stat-item:nth-child(6){opacity:1;transform:scale(1);transition-delay:1.05s}
+.stat-val{
+  font-family:var(--hud);font-size:clamp(2rem,5vw,3.5rem);
+  color:var(--accent);display:block;line-height:1;
+  text-shadow:0 0 20px var(--accent-glow);
+}
+.stat-label{
+  font-family:var(--mono);font-size:.7rem;
+  color:var(--ink-dim);letter-spacing:.1em;margin-top:.25rem;display:block;
+}
+
+/* ─── DIVIDER ────────────────────────────────────────────────── */
+.hud-divider{
+  width:0;height:1px;
+  background:linear-gradient(90deg,var(--accent),transparent);
+  margin:1rem 0;
+  transition:width .8s var(--ease) .15s;
+}
+.stage.in-view .hud-divider{width:100%}
+
+/* ─── SCROLL CHEVRON ─────────────────────────────────────────── */
+#scroll-cue{
+  position:fixed;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  z-index:2000;
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.15em;
+  color:var(--ink-dim);text-align:center;
+  animation:cue-pulse 2s ease-in-out infinite;
+  cursor:pointer;transition:opacity .5s;
+}
+#scroll-cue.hidden{opacity:0;pointer-events:none}
+#scroll-cue .chevron{
+  display:block;font-size:1.2rem;color:var(--accent);
+  animation:chevron-bounce .9s ease-in-out infinite alternate;
+}
+@keyframes cue-pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes chevron-bounce{from{transform:translateY(0)}to{transform:translateY(6px)}}
+
+/* ─── STAGE 01 BOOT ──────────────────────────────────────────── */
+#stage-01{
+  background:radial-gradient(ellipse 70% 50% at 50% 50%,#091824,var(--bg));
+  flex-direction:column;text-align:center;justify-content:center;
+}
+.boot-title{
+  font-family:var(--hud);font-size:clamp(2.2rem,7vw,5rem);
+  color:var(--accent);letter-spacing:.15em;text-transform:uppercase;
+  text-shadow:0 0 40px var(--accent-glow),0 0 80px rgba(53,227,255,.1);
+  opacity:0;
+  transition:opacity 1.2s var(--ease);
+}
+#stage-01.in-view .boot-title{opacity:1}
+.boot-subtitle{
+  font-family:var(--hud);font-size:clamp(.9rem,2.5vw,1.4rem);
+  color:var(--ink-dim);letter-spacing:.25em;text-transform:uppercase;
+  margin:.75rem 0 2.5rem;
+  opacity:0;transition:opacity 1s var(--ease) .4s;
+}
+#stage-01.in-view .boot-subtitle{opacity:1}
+.boot-credit{
+  font-family:var(--mono);font-size:.65rem;color:var(--ink-dim);
+  letter-spacing:.12em;margin-top:2rem;
+  opacity:0;transition:opacity .8s var(--ease) .8s;
+}
+#stage-01.in-view .boot-credit{opacity:1}
+
+/* ─── RETICLE SVG ────────────────────────────────────────────── */
+.reticle-wrap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;z-index:0;opacity:.25;
+}
+
+/* ─── THREAT PIPS ────────────────────────────────────────────── */
+.threat-pips{position:relative;width:300px;height:300px;margin:1.5rem auto}
+.pip{
+  position:absolute;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--warn);
+  box-shadow:0 0 10px var(--warn);
+  opacity:0;
+  transition:opacity .3s;
+}
+.pip.active{opacity:1;animation:pip-pulse 1.5s ease-in-out infinite}
+@keyframes pip-pulse{0%,100%{box-shadow:0 0 5px var(--warn)}50%{box-shadow:0 0 20px var(--warn),0 0 40px rgba(255,177,59,.3)}}
+.pip.threat{background:var(--alert);box-shadow:0 0 10px var(--alert)}
+.pip.threat.active{animation:pip-pulse-red 1.5s ease-in-out infinite}
+@keyframes pip-pulse-red{0%,100%{box-shadow:0 0 5px var(--alert)}50%{box-shadow:0 0 20px var(--alert),0 0 40px rgba(255,90,90,.3)}}
+
+/* ─── GDP DIAL ───────────────────────────────────────────────── */
+.gdp-display{
+  text-align:center;margin:2rem auto;
+}
+.gdp-pct{
+  font-family:var(--hud);font-size:clamp(4rem,12vw,8rem);
+  color:var(--accent);display:block;line-height:1;
+  text-shadow:0 0 40px var(--accent-glow);
+}
+.gdp-label{font-family:var(--mono);font-size:.8rem;color:var(--ink-dim);letter-spacing:.15em}
+
+/* ─── FIVE AMBITIONS CARDS ───────────────────────────────────── */
+.ambitions-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));
+  gap:1rem;margin-top:1.5rem;
+}
+.ambition-card{
+  border:1px solid var(--accent-dim);
+  padding:1rem .875rem;
+  position:relative;
+  background:rgba(53,227,255,.03);
+  opacity:0;transform:translateY(20px) scale(.97);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.stage.in-view .ambition-card:nth-child(1){opacity:1;transform:none;transition-delay:.3s}
+.stage.in-view .ambition-card:nth-child(2){opacity:1;transform:none;transition-delay:.45s}
+.stage.in-view .ambition-card:nth-child(3){opacity:1;transform:none;transition-delay:.6s}
+.stage.in-view .ambition-card:nth-child(4){opacity:1;transform:none;transition-delay:.75s}
+.stage.in-view .ambition-card:nth-child(5){opacity:1;transform:none;transition-delay:.9s}
+.ambition-num{
+  font-family:var(--mono);font-size:.6rem;color:var(--accent);
+  letter-spacing:.15em;display:block;margin-bottom:.4rem;
+}
+.ambition-title{
+  font-family:var(--hud);font-size:.85rem;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:.35rem;
+}
+.ambition-body{font-size:.8rem;color:var(--ink-dim);line-height:1.5}
+
+/* ─── ALLIANCE NODE DIAGRAM ──────────────────────────────────── */
+.alliance-diagram{position:relative;width:min(340px,100%);height:280px;margin:1.5rem auto}
+
+/* ─── CONCENTRIC RINGS ───────────────────────────────────────── */
+.rings-wrap{display:flex;justify-content:center;align-items:center;height:260px;position:relative;margin:1.5rem auto}
+.ring{
+  position:absolute;border-radius:50%;
+  border:1.5px solid var(--accent-dim);
+  opacity:0;transform:scale(.6);
+  transition:opacity .6s var(--ease),transform .6s var(--ease);
+}
+.stage.in-view .ring:nth-child(1){opacity:.7;transform:scale(1);transition-delay:.3s}
+.stage.in-view .ring:nth-child(2){opacity:.5;transform:scale(1);transition-delay:.5s}
+.stage.in-view .ring:nth-child(3){opacity:.35;transform:scale(1);transition-delay:.7s}
+.ring-label{
+  position:absolute;font-family:var(--mono);font-size:.6rem;
+  color:var(--ink-dim);letter-spacing:.1em;white-space:nowrap;
+}
+
+/* ─── NATIVE SVG DIAGRAM BASE ────────────────────────────────── */
+.svg-diagram{
+  display:block;margin:1.5rem auto;overflow:visible;
+}
+.draw-line{
+  stroke-dasharray:1000;stroke-dashoffset:1000;
+  transition:stroke-dashoffset 1s var(--ease);
+}
+.stage.in-view .draw-line{stroke-dashoffset:0}
+
+/* ─── DOMAIN GRID ────────────────────────────────────────────── */
+.domains-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));
+  gap:.875rem;margin-top:1.5rem;
+}
+.domain-card{
+  border:1px solid var(--accent-dim);padding:.875rem .75rem;
+  background:rgba(6,12,20,.7);
+  opacity:0;transform:translateY(16px);
+  transition:opacity .4s var(--ease),transform .4s var(--ease);
+}
+.stage.in-view .domain-card:nth-child(1){opacity:1;transform:none;transition-delay:.2s}
+.stage.in-view .domain-card:nth-child(2){opacity:1;transform:none;transition-delay:.3s}
+.stage.in-view .domain-card:nth-child(3){opacity:1;transform:none;transition-delay:.4s}
+.stage.in-view .domain-card:nth-child(4){opacity:1;transform:none;transition-delay:.5s}
+.stage.in-view .domain-card:nth-child(5){opacity:1;transform:none;transition-delay:.6s}
+.stage.in-view .domain-card:nth-child(6){opacity:1;transform:none;transition-delay:.7s}
+.domain-icon{display:block;margin-bottom:.5rem}
+.domain-name{
+  font-family:var(--hud);font-size:.8rem;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.domain-body{font-size:.75rem;color:var(--ink-dim);margin-top:.3rem;line-height:1.5}
+
+/* ─── MAP CONTAINER ──────────────────────────────────────────── */
+.map-wrap{
+  position:relative;max-width:560px;margin:1.5rem auto;
+  border:1px solid var(--accent-dim);overflow:hidden;
+}
+.map-wrap img{
+  display:block;width:100%;
+  filter:grayscale(1) sepia(1) hue-rotate(160deg) brightness(.65) contrast(1.3) saturate(2);
+  mix-blend-mode:screen;
+  opacity:0;transition:opacity .8s var(--ease) .3s;
+}
+.stage.in-view .map-wrap img{opacity:.75}
+.map-overlay{
+  position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(0deg,rgba(53,227,255,.04) 0,rgba(53,227,255,.04) 1px,transparent 1px,transparent 4px);
+  pointer-events:none;
+}
+.map-overlay::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% 40%,transparent 60%,rgba(6,12,20,.8));
+}
+.map-callout{
+  position:absolute;
+  font-family:var(--mono);font-size:.6rem;color:var(--accent);
+  letter-spacing:.1em;background:rgba(6,12,20,.8);
+  padding:.2rem .4rem;border-left:1px solid var(--accent);
+  white-space:nowrap;
+  opacity:0;transform:translateX(-8px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.stage.in-view .map-callout{opacity:1;transform:translateX(0)}
+.map-callout:nth-of-type(1){transition-delay:.6s}
+.map-callout:nth-of-type(2){transition-delay:.8s}
+.map-callout:nth-of-type(3){transition-delay:1.0s}
+.map-callout:nth-of-type(4){transition-delay:1.2s}
+
+/* ─── RADAR SWEEP ─────────────────────────────────────────────── */
+.radar-sweep{
+  position:absolute;
+  width:100%;height:100%;top:0;left:0;pointer-events:none;
+  opacity:0;transition:opacity .5s;
+}
+.stage.in-view .radar-sweep{opacity:1}
+
+/* ─── REFORM FOUR PILLARS ────────────────────────────────────── */
+.pillars-wrap{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1rem;margin:1.5rem 0;
+  max-width:600px;
+}
+.pillar{
+  border:1px solid var(--accent-dim);padding:1rem;
+  background:rgba(53,227,255,.03);
+  opacity:0;transform:scale(.95);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.stage.in-view .pillar:nth-child(1){opacity:1;transform:none;transition-delay:.3s}
+.stage.in-view .pillar:nth-child(2){opacity:1;transform:none;transition-delay:.45s}
+.stage.in-view .pillar:nth-child(3){opacity:1;transform:none;transition-delay:.6s}
+.stage.in-view .pillar:nth-child(4){opacity:1;transform:none;transition-delay:.75s}
+.pillar-title{
+  font-family:var(--hud);font-size:.8rem;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem;
+}
+.pillar-body{font-size:.78rem;color:var(--ink-dim)}
+
+/* ─── SEGMENTATION TIERS ─────────────────────────────────────── */
+.seg-tiers{display:flex;flex-direction:column;gap:.75rem;max-width:600px;margin:1.5rem 0}
+.seg-tier{
+  display:flex;align-items:center;gap:1rem;
+  border-left:3px solid var(--accent);
+  padding:.75rem 1rem;
+  background:rgba(53,227,255,.04);
+  opacity:0;transform:translateX(-16px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.stage.in-view .seg-tier:nth-child(1){opacity:1;transform:none;transition-delay:.3s}
+.stage.in-view .seg-tier:nth-child(2){opacity:1;transform:none;transition-delay:.5s;border-left-color:var(--warn)}
+.stage.in-view .seg-tier:nth-child(3){opacity:1;transform:none;transition-delay:.7s;border-left-color:#6be36b}
+.seg-tier:nth-child(2){border-left-color:var(--warn)}
+.seg-tier:nth-child(3){border-left-color:#6be36b}
+.seg-time{
+  font-family:var(--hud);font-size:1.4rem;color:var(--accent);
+  white-space:nowrap;min-width:5rem;text-align:center;
+}
+.seg-tier:nth-child(2) .seg-time{color:var(--warn)}
+.seg-tier:nth-child(3) .seg-time{color:#6be36b}
+.seg-info .seg-name{font-family:var(--hud);font-size:.85rem;color:var(--ink);text-transform:uppercase;letter-spacing:.06em}
+.seg-info .seg-desc{font-size:.8rem;color:var(--ink-dim)}
+
+/* ─── RIPPLE CIRCLES ─────────────────────────────────────────── */
+.ripple-wrap{display:flex;justify-content:center;align-items:center;height:220px;position:relative;margin:1.5rem auto}
+.ripple-ring{
+  position:absolute;border-radius:50%;
+  border:1.5px solid var(--accent-dim);
+  opacity:0;
+}
+.stage.in-view .ripple-ring{
+  animation:ripple-out 2s var(--ease) forwards;
+}
+.stage.in-view .ripple-ring:nth-child(1){animation-delay:.3s}
+.stage.in-view .ripple-ring:nth-child(2){animation-delay:.8s}
+.stage.in-view .ripple-ring:nth-child(3){animation-delay:1.3s}
+.stage.in-view .ripple-ring:nth-child(4){animation-delay:1.8s}
+@keyframes ripple-out{
+  0%{width:60px;height:60px;opacity:.8}
+  100%{width:240px;height:240px;opacity:0}
+}
+.ripple-centre{
+  position:relative;z-index:1;
+  font-family:var(--hud);font-size:.75rem;color:var(--accent);
+  text-align:center;letter-spacing:.1em;
+  text-shadow:0 0 15px var(--accent);
+}
+
+/* ─── FINAL CLOSE ─────────────────────────────────────────────── */
+.credits-block{
+  margin-top:2rem;padding:1.5rem;
+  border:1px solid rgba(53,227,255,.2);
+  background:rgba(6,12,20,.6);
+  font-size:.8rem;color:var(--ink-dim);line-height:1.8;
+}
+.credits-block a{color:var(--accent-dim)}
+.back-top{
+  display:inline-flex;align-items:center;gap:.5rem;
+  margin-top:1.5rem;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.15em;
+  color:var(--accent);border:1px solid var(--accent-dim);
+  padding:.5rem 1rem;cursor:pointer;
+  background:rgba(6,12,20,.85);
+  transition:background .3s,box-shadow .3s,border-color .3s;
+}
+.back-top:hover{background:rgba(12,24,40,.95);box-shadow:0 0 15px var(--accent-glow);border-color:var(--accent)}
+
+/* ─── LAYOUT HELPERS ─────────────────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+@media(max-width:640px){
+  .two-col{grid-template-columns:1fr}
+  #telemetry-rail{right:.5rem}
+  .pillars-wrap{grid-template-columns:1fr}
+  #stage-counter{display:none}
+}
+
+/* ─── LARGE QUOTE ─────────────────────────────────────────────── */
+.big-quote{
+  font-family:var(--hud);
+  font-size:clamp(1.1rem,3vw,2rem);
+  color:var(--accent);
+  line-height:1.4;
+  border-left:3px solid var(--accent);
+  padding-left:1.25rem;
+  margin:1.5rem 0;
+  opacity:0;transform:translateX(-12px);
+  transition:opacity .8s var(--ease) .2s,transform .8s var(--ease) .2s;
+}
+.stage.in-view .big-quote{opacity:1;transform:translateX(0)}
+
+/* ─── TAG LINE ─────────────────────────────────────────────────── */
+.tag{
+  display:inline-block;
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.15em;
+  color:var(--bg);background:var(--accent);
+  padding:.15rem .45rem;margin-right:.4rem;margin-top:.3rem;
+}
+.tag.warn{background:var(--warn);color:var(--bg)}
+.tag.alert{background:var(--alert);color:var(--ink)}
+
+/* ─── STATUS LINE ─────────────────────────────────────────────── */
+.status-line{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.15em;
+  color:var(--accent-dim);margin-bottom:1.5rem;
+  opacity:0;transition:opacity .5s var(--ease) .05s;
+}
+.stage.in-view .status-line{opacity:1}
+.status-line .blink{animation:blink .8s step-start infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ─── PER-STAGE ACCENT OVERRIDES ────────────────────────────── */
+/* Amber — threat / spending */
+#stage-02{--accent:#ffb13b;--accent-dim:#7a4a0a;--accent-glow:rgba(255,177,59,.25)}
+#stage-03{--accent:#ffb13b;--accent-dim:#7a4a0a;--accent-glow:rgba(255,177,59,.25)}
+/* Purple — ambitions / society */
+#stage-05{--accent:#c084fc;--accent-dim:#6b3fa0;--accent-glow:rgba(192,132,252,.25)}
+#stage-12{--accent:#c084fc;--accent-dim:#6b3fa0;--accent-glow:rgba(192,132,252,.25)}
+/* Green — innovation / growth */
+#stage-09{--accent:#6be36b;--accent-dim:#2a6a2a;--accent-glow:rgba(107,227,107,.25)}
+#stage-10{--accent:#6be36b;--accent-dim:#2a6a2a;--accent-glow:rgba(107,227,107,.25)}
+/* Red-orange — homeland threat */
+#stage-11{--accent:#ff6b6b;--accent-dim:#8a1f1f;--accent-glow:rgba(255,107,107,.25)}
+/* Gold — investment / commitments */
+#stage-14{--accent:#ffd700;--accent-dim:#7a6000;--accent-glow:rgba(255,215,0,.25)}
+
+/* Domain cards — each a distinct accent colour */
+#stage-13 .domain-card:nth-child(1) .domain-name{color:#ffd700}
+#stage-13 .domain-card:nth-child(1){border-color:rgba(255,215,0,.35)}
+#stage-13 .domain-card:nth-child(1) svg{filter:drop-shadow(0 0 3px rgba(255,215,0,.4))}
+#stage-13 .domain-card:nth-child(1) svg [stroke="var(--accent)"],[fill="var(--accent)"]{stroke:#ffd700;fill:#ffd700}
+#stage-13 .domain-card:nth-child(2) .domain-name{color:#35e3ff}
+#stage-13 .domain-card:nth-child(3) .domain-name{color:#6be36b}
+#stage-13 .domain-card:nth-child(3){border-color:rgba(107,227,107,.35)}
+#stage-13 .domain-card:nth-child(4) .domain-name{color:#87ceeb}
+#stage-13 .domain-card:nth-child(4){border-color:rgba(135,206,235,.35)}
+#stage-13 .domain-card:nth-child(5) .domain-name{color:#c084fc}
+#stage-13 .domain-card:nth-child(5){border-color:rgba(192,132,252,.35)}
+#stage-13 .domain-card:nth-child(6) .domain-name{color:#ff6b6b}
+#stage-13 .domain-card:nth-child(6){border-color:rgba(255,107,107,.35)}
+
+/* ─── REDUCED MOTION ─────────────────────────────────────────── */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+  }
+  #grid-overlay{animation:none}
+  .eyebrow,.headline,.standfirst,.bullets li,.stat-item,
+  .ambition-card,.domain-card,.pillar,.seg-tier,.big-quote,
+  .hud-divider,.status-line,.draw-line,
+  .panel::before,.panel::after,.panel .bracket-bl,.panel .bracket-br{
+    opacity:1 !important;transform:none !important;
+    transition:none !important;
+  }
+  .map-wrap img{opacity:.75 !important}
+  .ring{opacity:.5 !important;transform:none !important}
+  .boot-title,.boot-subtitle,.boot-credit{opacity:1 !important}
+  .ripple-ring{animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<!-- Global HUD chrome -->
+<div id="grid-overlay" aria-hidden="true"></div>
+<div id="progress-bar" role="progressbar" aria-label="Reading progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+<div id="stage-counter" aria-live="polite" aria-label="Stage counter">01 / 15</div>
+
+<!-- Dot navigation rail -->
+<nav id="telemetry-rail" aria-label="Stage navigation">
+  <div class="dot-nav-item" data-stage="0" data-label="Title" tabindex="0" role="link" aria-label="Go to stage 1: Title"></div>
+  <div class="dot-nav-item" data-stage="1" data-label="Threat" tabindex="0" role="link" aria-label="Go to stage 2: New Era of Threat"></div>
+  <div class="dot-nav-item" data-stage="2" data-label="Spending" tabindex="0" role="link" aria-label="Go to stage 3: Headline Shift"></div>
+  <div class="dot-nav-item" data-stage="3" data-label="Vision" tabindex="0" role="link" aria-label="Go to stage 4: 2035 Vision"></div>
+  <div class="dot-nav-item" data-stage="4" data-label="Ambitions" tabindex="0" role="link" aria-label="Go to stage 5: Five Ambitions"></div>
+  <div class="dot-nav-item" data-stage="5" data-label="NATO" tabindex="0" role="link" aria-label="Go to stage 6: NATO First"></div>
+  <div class="dot-nav-item" data-stage="6" data-label="Roles" tabindex="0" role="link" aria-label="Go to stage 7: Core Roles"></div>
+  <div class="dot-nav-item" data-stage="7" data-label="Force" tabindex="0" role="link" aria-label="Go to stage 8: Integrated Force"></div>
+  <div class="dot-nav-item" data-stage="8" data-label="Innovation" tabindex="0" role="link" aria-label="Go to stage 9: Innovation"></div>
+  <div class="dot-nav-item" data-stage="9" data-label="Growth" tabindex="0" role="link" aria-label="Go to stage 10: Engine for Growth"></div>
+  <div class="dot-nav-item" data-stage="10" data-label="Homeland" tabindex="0" role="link" aria-label="Go to stage 11: Homeland"></div>
+  <div class="dot-nav-item" data-stage="11" data-label="Society" tabindex="0" role="link" aria-label="Go to stage 12: Society"></div>
+  <div class="dot-nav-item" data-stage="12" data-label="Domains" tabindex="0" role="link" aria-label="Go to stage 13: Five Domains"></div>
+  <div class="dot-nav-item" data-stage="13" data-label="Invest" tabindex="0" role="link" aria-label="Go to stage 14: Invest &amp; Act"></div>
+  <div class="dot-nav-item" data-stage="14" data-label="Credits" tabindex="0" role="link" aria-label="Go to stage 15: Credits"></div>
+</nav>
+
+<div id="scroll-cue" aria-hidden="true">
+  SCROLL TO BEGIN
+  <span class="chevron">⌄</span>
+</div>
+
+<main id="scroll-container" role="main">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 01 — BOOT / TITLE
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-01" data-index="0" aria-labelledby="s01-h1">
+
+  <!-- Animated reticle -->
+  <div class="reticle-wrap" aria-hidden="true">
+    <svg width="420" height="420" viewBox="0 0 420 420">
+      <circle cx="210" cy="210" r="200" fill="none" stroke="var(--accent)" stroke-width=".5" opacity=".4"/>
+      <circle cx="210" cy="210" r="140" fill="none" stroke="var(--accent)" stroke-width=".5" opacity=".3"/>
+      <circle cx="210" cy="210" r="80" fill="none" stroke="var(--accent)" stroke-width="1" opacity=".5"/>
+      <line x1="10" y1="210" x2="180" y2="210" stroke="var(--accent)" stroke-width=".5" opacity=".4"/>
+      <line x1="240" y1="210" x2="410" y2="210" stroke="var(--accent)" stroke-width=".5" opacity=".4"/>
+      <line x1="210" y1="10" x2="210" y2="180" stroke="var(--accent)" stroke-width=".5" opacity=".4"/>
+      <line x1="210" y1="240" x2="210" y2="410" stroke="var(--accent)" stroke-width=".5" opacity=".4"/>
+      <circle cx="210" cy="210" r="4" fill="var(--accent)" opacity=".8"/>
+      <text x="220" y="72" font-family="monospace" font-size="9" fill="var(--accent)" opacity=".5">54.5°N 2.1°W</text>
+      <text x="220" y="84" font-family="monospace" font-size="9" fill="var(--accent)" opacity=".5">GBR-DEF-2025</text>
+    </svg>
+  </div>
+
+  <div class="panel" style="text-align:center;position:relative;z-index:10">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow" style="text-align:center;letter-spacing:.25em">// SYSTEM BOOT · CLASSIFIED: OPEN GOVERNMENT LICENCE</p>
+    <h1 id="s01-h1" class="boot-title">Strategic Defence<br>Review 2025</h1>
+    <p class="boot-subtitle">Making Britain Safer — secure at home, strong abroad</p>
+    <div class="hud-divider" style="max-width:320px;margin:0 auto 1.5rem"></div>
+    <p class="boot-credit">Ministry of Defence &nbsp;·&nbsp; © Crown copyright 2025 &nbsp;·&nbsp; OGL v3.0<br>
+      <span style="color:var(--alert);font-size:.6rem">UNOFFICIAL INTERACTIVE SUMMARY — not the official document</span>
+    </p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 02 — A NEW ERA OF THREAT
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-02" data-index="1" aria-labelledby="s02-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 02 &nbsp;·&nbsp; THREAT ENVIRONMENT &nbsp;·&nbsp; Chapter 2 / Forewords</p>
+    <div class="status-line">STATUS: <span class="blink">▮</span> THREAT LEVEL ELEVATED</div>
+    <h2 id="s02-h2" class="headline">A New Era of Threat</h2>
+    <p class="standfirst">The world is more volatile than at any time in 30 years. State-on-state war has returned to Europe.</p>
+    <div class="hud-divider"></div>
+
+    <div class="two-col">
+      <ul class="bullets">
+        <li><span><strong style="color:var(--alert)">Russia</strong> — the immediate and pressing threat to Euro-Atlantic security; sustaining a war economy and probing Alliance resolve.</span></li>
+        <li><span><strong style="color:var(--warn)">China</strong> — a sophisticated, persistent challenge; the world's largest military by personnel; economic leverage and technology competition.</span></li>
+        <li><span><strong>Iran &amp; DPRK</strong> — regional disruptors; both increasingly aligned with Russia, supplying weapons and materiel.</span></li>
+        <li><span>Adversaries are <strong>collaborating and converging</strong> in ways not seen before — sharing weapons, tactics and information.</span></li>
+        <li><span>The UK faces <strong>daily sub-threshold attacks</strong>: cyber intrusions, espionage, sabotage, information operations — now a permanent feature, not an aberration.</span></li>
+      </ul>
+
+      <!-- Animated threat-pip diagram -->
+      <div aria-hidden="true">
+        <svg class="svg-diagram" width="220" height="220" viewBox="0 0 220 220">
+          <!-- Central UK -->
+          <circle cx="110" cy="110" r="18" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="110" y="114" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--accent)">GBR</text>
+          <!-- Threat vectors — draw on -->
+          <line class="draw-line" x1="20" y1="30" x2="92" y2="95" stroke="var(--alert)" stroke-width="1.5" stroke-linecap="round"/>
+          <line class="draw-line" x1="200" y1="40" x2="128" y2="95" stroke="var(--warn)" stroke-width="1" stroke-linecap="round"/>
+          <line class="draw-line" x1="10" y1="180" x2="92" y2="125" stroke="var(--alert)" stroke-width="1" stroke-linecap="round"/>
+          <line class="draw-line" x1="210" y1="190" x2="128" y2="128" stroke="var(--warn)" stroke-width=".8" stroke-linecap="round"/>
+          <line class="draw-line" x1="110" y1="5" x2="110" y2="92" stroke="var(--alert)" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- Threat labels -->
+          <text x="8" y="26" font-family="monospace" font-size="8" fill="var(--alert)">RUS</text>
+          <text x="180" y="36" font-family="monospace" font-size="8" fill="var(--warn)">CHN</text>
+          <text x="4" y="196" font-family="monospace" font-size="8" fill="var(--alert)">IRN</text>
+          <text x="188" y="204" font-family="monospace" font-size="8" fill="var(--warn)">PRK</text>
+          <text x="96" y="14" font-family="monospace" font-size="8" fill="var(--alert)">CYB</text>
+          <!-- Pulsing arrowheads -->
+          <circle cx="92" cy="95" r="3" fill="var(--alert)" opacity=".8">
+            <animate attributeName="r" values="3;6;3" dur="1.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".8;.2;.8" dur="1.5s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="128" cy="95" r="3" fill="var(--warn)" opacity=".8">
+            <animate attributeName="r" values="3;5;3" dur="1.8s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values=".8;.2;.8" dur="1.8s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 2 — The Threat Environment; forewords by PM and Secretary of State</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 03 — HEADLINE SHIFT / SPENDING
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-03" data-index="2" aria-labelledby="s03-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 03 &nbsp;·&nbsp; STRATEGIC SHIFT &nbsp;·&nbsp; Foreword / Overview</p>
+    <div class="status-line">STATUS: <span class="blink">▮</span> GENERATIONAL RESPONSE INITIATED</div>
+    <h2 id="s03-h2" class="headline">The Headline Shift</h2>
+    <div class="hud-divider"></div>
+
+    <div class="big-quote">"A generational challenge demands a generational response."</div>
+
+    <ul class="bullets" style="margin-bottom:1.5rem">
+      <li><span>Move to <strong>warfighting readiness</strong> as the primary posture: "if you want peace, prepare for war."</span></li>
+      <li><span>The largest <strong>sustained rise in defence spending</strong> since the Cold War — funded in addition to any existing baseline growth.</span></li>
+    </ul>
+
+    <!-- GDP counter display -->
+    <div class="stat-block" aria-label="Defence spending targets">
+      <div class="stat-item">
+        <span class="stat-val" data-count-to="2.5" data-count-from="2.3" data-decimals="1" data-suffix="%">2.3%</span>
+        <span class="stat-label">GDP target by 2027</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" style="color:var(--warn)">3%</span>
+        <span class="stat-label">GDP ambition next Parliament</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" data-count-to="62" data-count-from="0" data-decimals="0">0</span>
+        <span class="stat-label">Recommendations accepted</span>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Foreword by PM &amp; SoS; Ministerial overview; Chapter 1</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 04 — THE 2035 VISION
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-04" data-index="3" aria-labelledby="s04-h2">
+  <div class="panel" style="text-align:center">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow" style="text-align:center">// SECTION 04 &nbsp;·&nbsp; STRATEGIC OBJECTIVE &nbsp;·&nbsp; Chapter 4</p>
+    <div class="status-line" style="text-align:center">HORIZON: 2035 &nbsp;·&nbsp; OBJECTIVE: LOCKED</div>
+    <h2 id="s04-h2" class="headline" style="font-size:clamp(1rem,2.5vw,1.5rem);color:var(--ink-dim);margin-bottom:.5rem">Vision Statement</h2>
+    <div class="hud-divider" style="max-width:400px;margin:0 auto 2rem"></div>
+
+    <blockquote class="big-quote" style="text-align:left;font-size:clamp(1.1rem,3.5vw,2.2rem);max-width:700px;margin:0 auto 2rem">
+      "A leading tech-enabled defence power, with an Integrated Force that deters, fights, and wins through constant innovation at wartime pace."
+    </blockquote>
+
+    <p class="standfirst" style="text-align:center;color:var(--ink-dim)">
+      The ambition set for UK defence by 2035 — framing every investment and reform that follows.
+    </p>
+
+    <!-- Reticle locking animation -->
+    <div aria-hidden="true" style="margin-top:1.5rem;display:flex;justify-content:center">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="55" fill="none" stroke="var(--accent-dim)" stroke-width=".8" stroke-dasharray="4 4"/>
+        <circle cx="60" cy="60" r="35" fill="none" stroke="var(--accent)" stroke-width="1" class="draw-line" style="stroke-dasharray:220;stroke-dashoffset:220"/>
+        <circle cx="60" cy="60" r="6" fill="var(--accent)" opacity=".9">
+          <animate attributeName="r" values="6;10;6" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values=".9;.3;.9" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <text x="60" y="105" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--accent)" letter-spacing="2">LOCKED</text>
+      </svg>
+    </div>
+
+    <p class="source-cite" style="text-align:center">Source: SDR 2025, Chapter 4 — The Integrated Force: an ambitious vision for 2035</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 05 — FIVE NEW AMBITIONS
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-05" data-index="4" aria-labelledby="s05-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 05 &nbsp;·&nbsp; AMBITIONS &nbsp;·&nbsp; Secretary of State Foreword</p>
+    <h2 id="s05-h2" class="headline">Five New Ambitions</h2>
+    <p class="standfirst">The Government's five strategic commitments for defence over this Parliament and beyond.</p>
+    <div class="hud-divider"></div>
+
+    <div class="ambitions-grid">
+      <div class="ambition-card">
+        <span class="ambition-num">// 01</span>
+        <div class="ambition-title">NATO First</div>
+        <p class="ambition-body">Lead within NATO and step up on European security — our core Alliance and the bedrock of collective defence.</p>
+      </div>
+      <div class="ambition-card">
+        <span class="ambition-num">// 02</span>
+        <div class="ambition-title">Warfighting Readiness</div>
+        <p class="ambition-body">Build a lethal Integrated Force ready to fight and win, with stronger homeland defence and resilient infrastructure.</p>
+      </div>
+      <div class="ambition-card">
+        <span class="ambition-num">// 03</span>
+        <div class="ambition-title">Engine for Growth</div>
+        <p class="ambition-body">Jobs, investment and prosperity through a new Defence Industry Partnership and radical procurement reform.</p>
+      </div>
+      <div class="ambition-card">
+        <span class="ambition-num">// 04</span>
+        <div class="ambition-title">Innovation at Wartime Pace</div>
+        <p class="ambition-body">Learn from Ukraine: harness drones, data, digital warfare and rapid commercial adoption — stop waiting years to field new kit.</p>
+      </div>
+      <div class="ambition-card">
+        <span class="ambition-num">// 05</span>
+        <div class="ambition-title">Whole of Society</div>
+        <p class="ambition-body">Widen participation in national resilience; reconnect armed forces with society; build a deeper civil-military relationship.</p>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Secretary of State foreword; Chapter 1 — A new approach</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 06 — NATO FIRST
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-06" data-index="5" aria-labelledby="s06-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 06 &nbsp;·&nbsp; ALLIANCES &nbsp;·&nbsp; Chapter 3</p>
+    <h2 id="s06-h2" class="headline">NATO First — but not NATO Only</h2>
+    <p class="standfirst">The UK will never fight a peer adversary alone. NATO provides the Article V guarantee across 31 allies. But our commitments extend well beyond it.</p>
+    <div class="hud-divider"></div>
+
+    <div class="two-col">
+      <ul class="bullets">
+        <li><span><strong>NATO</strong> — the indispensable bedrock. UK contributes the second-largest defence budget in the Alliance and leads enhanced Forward Presence in Estonia.</span></li>
+        <li><span><strong>JEF &amp; E3/E5</strong> — the Joint Expeditionary Force and European minilateral partnerships complement, not duplicate, NATO.</span></li>
+        <li><span><strong>AUKUS</strong> — the trilateral security pact with Australia and USA; nuclear-powered submarine cooperation (Pillar I) and advanced capabilities (Pillar II).</span></li>
+        <li><span><strong>GCAP</strong> — Global Combat Air Programme with Japan and Italy; sixth-generation combat aircraft from 2035.</span></li>
+        <li><span>Priority engagement regions after Euro-Atlantic: <strong>Middle East</strong> and <strong>Indo-Pacific</strong>.</span></li>
+      </ul>
+
+      <!-- Alliance node SVG -->
+      <div aria-hidden="true">
+        <svg class="svg-diagram" width="200" height="200" viewBox="0 0 200 200">
+          <!-- Central NATO node -->
+          <circle cx="100" cy="100" r="22" fill="rgba(53,227,255,.1)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="100" y="104" text-anchor="middle" font-family="monospace" font-size="9" fill="var(--accent)" font-weight="bold">NATO</text>
+          <!-- Spokes draw-on -->
+          <line class="draw-line" x1="100" y1="78" x2="100" y2="25" stroke="var(--accent-dim)" stroke-width="1"/>
+          <line class="draw-line" x1="118" y1="88" x2="162" y2="55" stroke="var(--accent-dim)" stroke-width="1"/>
+          <line class="draw-line" x1="122" y1="108" x2="170" y2="130" stroke="var(--accent-dim)" stroke-width="1"/>
+          <line class="draw-line" x1="100" y1="122" x2="100" y2="172" stroke="var(--accent-dim)" stroke-width="1"/>
+          <line class="draw-line" x1="82" y1="108" x2="38" y2="130" stroke="var(--accent-dim)" stroke-width="1"/>
+          <line class="draw-line" x1="78" y1="88" x2="34" y2="55" stroke="var(--accent-dim)" stroke-width="1"/>
+          <!-- Allied nodes -->
+          <circle cx="100" cy="18" r="10" fill="rgba(53,227,255,.08)" stroke="var(--accent-dim)" stroke-width="1"/>
+          <text x="100" y="21" text-anchor="middle" font-family="monospace" font-size="6" fill="var(--ink-dim)">JEF</text>
+          <circle cx="168" cy="48" r="10" fill="rgba(53,227,255,.08)" stroke="var(--accent-dim)" stroke-width="1"/>
+          <text x="168" y="51" text-anchor="middle" font-family="monospace" font-size="6" fill="var(--ink-dim)">USA</text>
+          <circle cx="177" cy="135" r="10" fill="rgba(53,227,255,.08)" stroke="var(--accent-dim)" stroke-width="1"/>
+          <text x="177" y="138" text-anchor="middle" font-family="monospace" font-size="5" fill="var(--ink-dim)">AUKUS</text>
+          <circle cx="100" cy="180" r="10" fill="rgba(53,227,255,.08)" stroke="var(--accent-dim)" stroke-width="1"/>
+          <text x="100" y="183" text-anchor="middle" font-family="monospace" font-size="6" fill="var(--ink-dim)">GCAP</text>
+          <circle cx="30" cy="135" r="10" fill="rgba(53,227,255,.08)" stroke="var(--accent-dim)" stroke-width="1"/>
+          <text x="30" y="138" text-anchor="middle" font-family="monospace" font-size="6" fill="var(--ink-dim)">E3/E5</text>
+          <circle cx="28" cy="48" r="10" fill="rgba(53,227,255,.08)" stroke="var(--accent-dim)" stroke-width="1"/>
+          <text x="28" y="51" text-anchor="middle" font-family="monospace" font-size="5" fill="var(--ink-dim)">5EYES</text>
+        </svg>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 3 — NATO First (but not NATO only)</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 07 — THREE CORE ROLES
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-07" data-index="6" aria-labelledby="s07-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 07 &nbsp;·&nbsp; ROLES &amp; ENABLERS &nbsp;·&nbsp; Chapter 3</p>
+    <h2 id="s07-h2" class="headline">Three Core Roles + Two Enablers</h2>
+    <p class="standfirst">The SDR defines what the UK Armed Forces are for — three concentric rings of responsibility.</p>
+    <div class="hud-divider"></div>
+
+    <div class="two-col">
+      <div>
+        <ul class="bullets">
+          <li><span><span class="tag">ROLE 1</span> <strong>Defend the UK</strong> — protect the homeland, Overseas Territories and Crown Dependencies; lead on homeland resilience.</span></li>
+          <li><span><span class="tag">ROLE 2</span> <strong>Deter &amp; Defend</strong> in the Euro-Atlantic — nuclear deterrence, Article V, NATO's eastern flank, SLOC protection.</span></li>
+          <li><span><span class="tag">ROLE 3</span> <strong>Shape the Global Environment</strong> — presence, partnerships, capacity-building, crisis response beyond NATO's area.</span></li>
+          <li><span><span class="tag warn">ENABLER 1</span> A thriving defence innovation and industrial base — sovereign capability, UK jobs, export competitiveness.</span></li>
+          <li><span><span class="tag warn">ENABLER 2</span> National preparedness &amp; social cohesion — a whole-of-society approach connecting the public with defence.</span></li>
+        </ul>
+      </div>
+
+      <!-- Concentric rings -->
+      <div class="rings-wrap" aria-hidden="true">
+        <div class="ring" style="width:70px;height:70px;border-color:var(--accent);border-width:2px">
+          <span class="ring-label" style="top:50%;left:50%;transform:translate(-50%,-50%);color:var(--accent);font-size:.55rem">UK HOMELAND</span>
+        </div>
+        <div class="ring" style="width:150px;height:150px;border-color:var(--accent-dim)">
+          <span class="ring-label" style="bottom:-1.2rem;left:50%;transform:translateX(-50%);font-size:.55rem">EURO-ATLANTIC</span>
+        </div>
+        <div class="ring" style="width:230px;height:230px;border-color:rgba(53,227,255,.25)">
+          <span class="ring-label" style="bottom:-1.2rem;left:50%;transform:translateX(-50%);font-size:.55rem">GLOBAL</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 3 — The Strategic Framework; Roles 1, 2 &amp; 3</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 08 — THE INTEGRATED FORCE / TARGETING WEB
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-08" data-index="7" aria-labelledby="s08-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 08 &nbsp;·&nbsp; INTEGRATED FORCE &nbsp;·&nbsp; Chapter 4.1</p>
+    <h2 id="s08-h2" class="headline">The Integrated Force</h2>
+    <p class="standfirst">From "joint" to truly "integrated": one force designed and directed from the top by the Chief of the Defence Staff under a new Military Strategic HQ.</p>
+    <div class="hud-divider"></div>
+
+    <!-- Defence Reform four-component structure — native SVG rebuild -->
+    <div class="pillars-wrap" style="max-width:100%;margin-bottom:1.5rem">
+      <div class="pillar">
+        <div class="pillar-title">Military Strategic HQ</div>
+        <p class="pillar-body">CDS takes unified command of all forces. Strategy, direction and integrated planning at the top.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-title">Nuclear Deterrent</div>
+        <p class="pillar-body">Continuous at-sea deterrence; warhead sovereign programme; possible enhanced NATO role.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-title">Conventional &amp; Special Forces</div>
+        <p class="pillar-body">Multi-domain fighting force — land, maritime, air, space, cyber — networked and interoperable.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-title">Digital Foundation</div>
+        <p class="pillar-body">Shared data, common digital infrastructure, AI-enabled decision advantage. Delivered by 2027.</p>
+      </div>
+    </div>
+
+    <!-- Digital Targeting Web — native SVG (Figure 3 / Box 5 rebuild) -->
+    <p style="font-family:var(--mono);font-size:.65rem;color:var(--ink-dim);letter-spacing:.1em;margin-bottom:.5rem">DIGITAL TARGETING WEB — FIGURE 3 · TARGET DELIVERY: 2027</p>
+    <div style="overflow-x:auto" aria-label="Digital targeting web diagram: sensors feed deciders which direct effectors, all connected by a data fabric">
+      <svg class="svg-diagram" width="560" height="160" viewBox="0 0 560 160" style="min-width:360px">
+        <!-- Data fabric background bar -->
+        <rect x="10" y="68" width="540" height="24" rx="2" fill="rgba(53,227,255,.06)" stroke="var(--accent-dim)" stroke-width=".5"/>
+        <text x="280" y="84" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--accent-dim)" letter-spacing="3">· · · DATA FABRIC · · ·</text>
+
+        <!-- Sensors node -->
+        <rect class="draw-line" x="20" y="30" width="130" height="100" rx="4" fill="rgba(53,227,255,.06)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="400" stroke-dashoffset="400"/>
+        <text x="85" y="52" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--accent)" font-weight="bold">SENSORS</text>
+        <text x="85" y="68" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Satellite · Radar</text>
+        <text x="85" y="80" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Drone · Human Int</text>
+        <text x="85" y="92" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Cyber · EW</text>
+        <text x="85" y="122" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Collect &amp; Share</text>
+
+        <!-- Arrow 1 -->
+        <line class="draw-line" x1="150" y1="80" x2="208" y2="80" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="100" stroke-dashoffset="100"/>
+        <polygon points="208,75 218,80 208,85" fill="var(--accent)"/>
+
+        <!-- Deciders node -->
+        <rect class="draw-line" x="215" y="30" width="130" height="100" rx="4" fill="rgba(53,227,255,.06)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="400" stroke-dashoffset="400"/>
+        <text x="280" y="52" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--accent)" font-weight="bold">DECIDERS</text>
+        <text x="280" y="68" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">CDS · MSHQ</text>
+        <text x="280" y="80" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">AI-aided analysis</text>
+        <text x="280" y="92" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Commanders</text>
+        <text x="280" y="122" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Decide &amp; Direct</text>
+
+        <!-- Arrow 2 -->
+        <line class="draw-line" x1="345" y1="80" x2="403" y2="80" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="100" stroke-dashoffset="100"/>
+        <polygon points="403,75 413,80 403,85" fill="var(--accent)"/>
+
+        <!-- Effectors node -->
+        <rect class="draw-line" x="410" y="30" width="130" height="100" rx="4" fill="rgba(53,227,255,.06)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="400" stroke-dashoffset="400"/>
+        <text x="475" y="52" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--accent)" font-weight="bold">EFFECTORS</text>
+        <text x="475" y="68" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Missiles · Drones</text>
+        <text x="475" y="80" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Ships · Aircraft</text>
+        <text x="475" y="92" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Cyber · EW · SF</text>
+        <text x="475" y="122" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-dim)">Strike &amp; Deter</text>
+      </svg>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 4.1 — The Integrated Force; Figure 3 / Box 5 — Digital Targeting Web</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 09 — INNOVATION AT WARTIME PACE
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-09" data-index="8" aria-labelledby="s09-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 09 &nbsp;·&nbsp; PROCUREMENT REFORM &nbsp;·&nbsp; Chapter 4.2</p>
+    <h2 id="s09-h2" class="headline">Innovation at Wartime Pace</h2>
+    <p class="standfirst">Find it · Buy it · Use it. The UK will compress procurement timescales dramatically and ring-fence funding for novel technology.</p>
+    <div class="hud-divider"></div>
+
+    <!-- Market segmentation — native rebuild -->
+    <p style="font-family:var(--mono);font-size:.65rem;color:var(--ink-dim);letter-spacing:.1em;margin-bottom:.75rem">PROCUREMENT MARKET SEGMENTATION — three-tier model (Figure: Market Segmentation)</p>
+    <div class="seg-tiers" aria-label="Procurement segmentation: three tiers with target contract timescales">
+      <div class="seg-tier">
+        <div class="seg-time">2 yr</div>
+        <div class="seg-info">
+          <div class="seg-name">Major Modular Platforms</div>
+          <div class="seg-desc">Large enduring systems — ships, aircraft, vehicles — designed for upgrade not replacement. Contract within 2 years.</div>
+        </div>
+      </div>
+      <div class="seg-tier">
+        <div class="seg-time">1 yr</div>
+        <div class="seg-info">
+          <div class="seg-name">Spiral &amp; Modular Upgrades</div>
+          <div class="seg-desc">Iterative capability improvements to existing platforms. On contract within 1 year.</div>
+        </div>
+      </div>
+      <div class="seg-tier">
+        <div class="seg-time">3 mo</div>
+        <div class="seg-info">
+          <div class="seg-name">Rapid Commercial Exploitation</div>
+          <div class="seg-desc">Off-the-shelf commercial tech, drones, AI tools — fielded within 3 months. At least 10% of equipment budget annually on novel tech.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-block">
+      <div class="stat-item">
+        <span class="stat-val" style="color:var(--alert)">6.5 yr</span>
+        <span class="stat-label">Current avg for £20m+ contracts</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">£400m</span>
+        <span class="stat-label">UK Defence Innovation ring-fenced</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">≥10%</span>
+        <span class="stat-label">Equipment budget on novel tech per year</span>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 4.2 — Innovation at the pace of war; market segmentation diagram</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 10 — ENGINE FOR GROWTH (map)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-10" data-index="9" aria-labelledby="s10-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 10 &nbsp;·&nbsp; ECONOMIC IMPACT &nbsp;·&nbsp; Chapter 4.2</p>
+    <h2 id="s10-h2" class="headline">Engine for Growth</h2>
+    <p class="standfirst">Defence is a driver of jobs, skills and prosperity across every nation and region of the UK — not just an expenditure but an investment.</p>
+    <div class="hud-divider"></div>
+
+    <div class="two-col">
+      <div>
+        <ul class="bullets">
+          <li><span>~<strong>440,000 jobs</strong> sustained by defence across the UK in 2023/24.</span></li>
+          <li><span><strong>24,000+ apprenticeships</strong> — defence is one of the UK's largest apprenticeship providers.</span></li>
+          <li><span>~<strong>£29bn</strong> spent with UK industry in 2023/24; defence sector exports worth <strong>£14.5bn</strong> (2023).</span></li>
+          <li><span>New <strong>Defence Industrial Strategy</strong> with a sovereign-first approach: prioritise UK industry, then allied, then global.</span></li>
+          <li><span>New <strong>Defence Growth Board</strong> to align MoD, industry, Treasury and DBT on growth, exports and supply-chain resilience.</span></li>
+        </ul>
+      </div>
+
+      <!-- Re-skinned map -->
+      <div class="map-wrap" style="max-width:280px">
+        <img src="assets/img/defence-across-uk.png"
+             alt="Map showing defence installations and industry sites across the UK, from Scotland to the south of England"
+             loading="lazy">
+        <div class="map-overlay" aria-hidden="true"></div>
+        <div class="map-callout" style="top:8%;left:4%" aria-hidden="true">SCOTLAND: Faslane · Lossiemouth</div>
+        <div class="map-callout" style="top:35%;left:4%" aria-hidden="true">NORTH: BAE · Rolls-Royce</div>
+        <div class="map-callout" style="top:60%;left:4%" aria-hidden="true">MIDLANDS: DSTL · Alvis</div>
+        <div class="map-callout" style="top:80%;left:4%" aria-hidden="true">SOUTH: Portsmouth · Farnborough</div>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 4.2 — Engine for growth; Figure: Defence happens across the UK (© Crown copyright 2025 OGL v3.0)</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 11 — HOMELAND UNDER PRESSURE (map)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-11" data-index="10" aria-labelledby="s11-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 11 &nbsp;·&nbsp; HOMELAND SECURITY &nbsp;·&nbsp; Chapter 2</p>
+    <div class="status-line"><span class="blink">▮</span> THREAT VECTOR ACTIVE &nbsp;·&nbsp; SCANNING</div>
+    <h2 id="s11-h2" class="headline">Homeland Under Pressure</h2>
+    <p class="standfirst">The UK's geographic advantages — island nation, maritime trade routes — are also our vulnerabilities. The adversary knows it.</p>
+    <div class="hud-divider"></div>
+
+    <div class="two-col">
+      <ul class="bullets">
+        <li><span><strong>Undersea infrastructure</strong> — 99% of transatlantic data crosses undersea cables; gas and power interconnectors are soft targets.</span></li>
+        <li><span><strong>Food &amp; energy imports</strong> — reliance on global supply chains; critical mineral dependencies exposed post-COVID.</span></li>
+        <li><span><strong>Cyber attacks</strong> on NHS, utilities and government escalating in frequency and sophistication.</span></li>
+        <li><span><strong>Russian vessel activity</strong> — repeated incursions near UK cable routes; shadowing of warships; intelligence-gathering operations.</span></li>
+        <li><span><strong>QRA launches</strong> — RAF Quick Reaction Alert intercepting Russian aircraft over the North Sea multiple times per year.</span></li>
+      </ul>
+
+      <!-- Re-skinned threat map -->
+      <div class="map-wrap" style="max-width:280px;position:relative">
+        <img src="assets/img/threat-map.png"
+             alt="Map of the UK and surrounding seas showing threat vectors including undersea cables, Russian vessel routes, cyber attack origins, and air defence intercept zones"
+             loading="lazy">
+        <div class="map-overlay" aria-hidden="true"></div>
+        <!-- Radar sweep SVG overlay -->
+        <div class="radar-sweep" aria-hidden="true">
+          <svg width="100%" height="100%" viewBox="0 0 280 320" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity=".15"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(140,160)">
+              <path d="M0,0 L0,-140 A140,140 0 0,1 140,0 Z" fill="url(#radarGrad)">
+                <animateTransform attributeName="transform" type="rotate" values="0;360" dur="4s" repeatCount="indefinite"/>
+              </path>
+            </g>
+          </svg>
+        </div>
+        <div class="map-callout" style="top:10%;right:4%" aria-hidden="true">QRA ZONE</div>
+        <div class="map-callout" style="top:45%;right:4%" aria-hidden="true">CABLE ROUTES</div>
+        <div class="map-callout" style="top:70%;right:4%" aria-hidden="true">SLOC WATCH</div>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 2 — Threats; Figure: Threat to the UK Homeland (© Crown copyright 2025 OGL v3.0)</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 12 — WHOLE-OF-SOCIETY RESILIENCE
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-12" data-index="11" aria-labelledby="s12-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 12 &nbsp;·&nbsp; NATIONAL RESILIENCE &nbsp;·&nbsp; Chapter 6</p>
+    <h2 id="s12-h2" class="headline">Whole-of-Society Resilience</h2>
+    <p class="standfirst">Defending Britain cannot be left to the Armed Forces alone. A new social contract between defence and the nation it serves.</p>
+    <div class="hud-divider"></div>
+
+    <div class="two-col">
+      <ul class="bullets">
+        <li><span>Expand <strong>Cadet Forces by 30% by 2030</strong>, with a long-term ambition to reach 250,000 cadets.</span></li>
+        <li><span>Grow <strong>Active Reserves by 20%</strong> when fiscal headroom allows; reserve service fully integrated with civilian careers.</span></li>
+        <li><span>Royal Navy to lead a <strong>new mission</strong> protecting undersea cables and pipelines around the UK.</span></li>
+        <li><span>New <strong>Defence Readiness Bill</strong> — legislative framework to mobilise Reserves and industry rapidly in a crisis or war.</span></li>
+        <li><span>Reconnect the Armed Forces with wider society: national conversation on defence, a revived concept of shared responsibility for security.</span></li>
+      </ul>
+
+      <!-- Ripple expanding animation -->
+      <div class="ripple-wrap" aria-hidden="true">
+        <div class="ripple-ring"></div>
+        <div class="ripple-ring"></div>
+        <div class="ripple-ring"></div>
+        <div class="ripple-ring"></div>
+        <div class="ripple-centre">
+          <div>ARMED</div>
+          <div>FORCES</div>
+          <div style="font-size:.5rem;margin-top:.3rem;color:var(--ink-dim)">→ SOCIETY</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 6 — National Resilience &amp; Whole-of-Society Defence</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 13 — FIVE DOMAINS
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-13" data-index="12" aria-labelledby="s13-h2">
+  <div class="panel" style="max-width:1000px">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 13 &nbsp;·&nbsp; DOMAIN FORCES &nbsp;·&nbsp; Chapter 7</p>
+    <h2 id="s13-h2" class="headline">The Integrated Force Across Six Domains</h2>
+    <p class="standfirst">One Integrated Force, six domains — each transformed for the character of future warfare.</p>
+    <div class="hud-divider"></div>
+
+    <div class="domains-grid">
+      <div class="domain-card">
+        <svg class="domain-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="13" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+          <circle cx="16" cy="16" r="6" fill="var(--accent)" opacity=".3"/>
+          <line x1="16" y1="3" x2="16" y2="29" stroke="var(--accent)" stroke-width=".8" opacity=".4"/>
+          <line x1="3" y1="16" x2="29" y2="16" stroke="var(--accent)" stroke-width=".8" opacity=".4"/>
+        </svg>
+        <div class="domain-name">Nuclear</div>
+        <p class="domain-body">Renew continuous at-sea deterrence; sovereign warhead programme (£15bn); possible enhanced role in NATO's nuclear mission.</p>
+      </div>
+
+      <div class="domain-card">
+        <svg class="domain-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2,22 Q8,14 16,16 Q24,18 30,12" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+          <path d="M4,26 L10,18 L16,20 L22,15 L28,17" fill="none" stroke="var(--accent-dim)" stroke-width="1"/>
+          <circle cx="16" cy="18" r="3" fill="var(--accent)" opacity=".5"/>
+        </svg>
+        <div class="domain-name">Maritime</div>
+        <p class="domain-body">"New Hybrid Navy"; Atlantic Bastion; AUKUS nuclear-powered submarines (~1 boat every 18 months; fleet to grow toward 12).</p>
+      </div>
+
+      <div class="domain-card">
+        <svg class="domain-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="6" y="18" width="20" height="8" fill="none" stroke="var(--accent)" stroke-width="1.5" rx="1"/>
+          <rect x="10" y="12" width="6" height="6" fill="none" stroke="var(--accent)" stroke-width="1" rx="1"/>
+          <line x1="4" y1="26" x2="28" y2="26" stroke="var(--accent-dim)" stroke-width=".8"/>
+          <line x1="16" y1="8" x2="16" y2="12" stroke="var(--accent)" stroke-width="1"/>
+        </svg>
+        <div class="domain-name">Land</div>
+        <p class="domain-body">British Army 10× more lethal; "Recce-Strike" concept; mass drone deployment; combined-arms heavy metal modernised.</p>
+      </div>
+
+      <div class="domain-card">
+        <svg class="domain-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,4 28,24 4,24" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+          <line x1="16" y1="10" x2="16" y2="22" stroke="var(--accent-dim)" stroke-width=".8"/>
+          <line x1="10" y1="20" x2="22" y2="20" stroke="var(--accent-dim)" stroke-width=".8"/>
+        </svg>
+        <div class="domain-name">Air</div>
+        <p class="domain-body">F-35 fleet, upgraded Typhoon; GCAP 6th-gen combat jet with Japan &amp; Italy; autonomous collaborative platforms alongside crewed aircraft.</p>
+      </div>
+
+      <div class="domain-card">
+        <svg class="domain-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="12" fill="none" stroke="var(--accent-dim)" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="16" cy="16" r="4" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+          <line x1="16" y1="4" x2="16" y2="12" stroke="var(--accent)" stroke-width="1.5"/>
+          <line x1="16" y1="20" x2="16" y2="28" stroke="var(--accent)" stroke-width="1.5"/>
+          <line x1="4" y1="16" x2="12" y2="16" stroke="var(--accent)" stroke-width="1.5"/>
+          <line x1="20" y1="16" x2="28" y2="16" stroke="var(--accent)" stroke-width="1.5"/>
+        </svg>
+        <div class="domain-name">Space</div>
+        <p class="domain-body">Build resilience against anti-satellite threats; space control capabilities; decision advantage through persistent ISR from orbit.</p>
+      </div>
+
+      <div class="domain-card">
+        <svg class="domain-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <polyline points="2,20 7,12 12,18 17,8 22,16 27,10 30,14" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="13" y="22" width="6" height="6" fill="none" stroke="var(--accent)" stroke-width="1" rx="1"/>
+          <line x1="16" y1="22" x2="16" y2="18" stroke="var(--accent-dim)" stroke-width=".8"/>
+        </svg>
+        <div class="domain-name">Cyber &amp; EM</div>
+        <p class="domain-body">New CyberEM Command under Strategic Command; offensive, defensive and electromagnetic spectrum warfare capabilities unified.</p>
+      </div>
+    </div>
+
+    <p class="source-cite">Source: SDR 2025, Chapter 7 — The Integrated Force: nuclear; maritime; land; air; space; cyber &amp; electromagnetic</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 14 — REFORM · INVEST · ACT
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-14" data-index="13" aria-labelledby="s14-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 14 &nbsp;·&nbsp; COMMITMENTS &amp; INVESTMENT &nbsp;·&nbsp; SoS Foreword</p>
+    <div class="status-line">62/62 RECOMMENDATIONS: <span style="color:var(--accent)">ACCEPTED</span> &nbsp;·&nbsp; STATUS: <span class="blink">▮</span> ACTIVE</div>
+    <h2 id="s14-h2" class="headline">Reform · Invest · Act</h2>
+    <p class="standfirst">The Government accepts all 62 recommendations. Here are the headline investments unlocked by the Review.</p>
+    <div class="hud-divider"></div>
+
+    <div class="stat-block">
+      <div class="stat-item">
+        <span class="stat-val" data-count-to="15" data-count-from="0" data-decimals="0" data-prefix="£" data-suffix="bn">£0bn</span>
+        <span class="stat-label">Sovereign warhead programme (this Parliament)</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" data-count-to="6" data-count-from="0" data-decimals="0" data-prefix="£" data-suffix="bn+">£0bn+</span>
+        <span class="stat-label">Munitions investment incl. £1.5bn "always on" pipeline</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" data-count-to="7" data-count-from="0" data-decimals="0" data-prefix="£" data-suffix="bn+">£0bn+</span>
+        <span class="stat-label">Armed forces accommodation improvement</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" data-count-to="1" data-count-from="0" data-decimals="0" data-prefix="£" data-suffix="bn">£0bn</span>
+        <span class="stat-label">Homeland air &amp; missile defence</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" data-count-to="400" data-count-from="0" data-decimals="0" data-prefix="£" data-suffix="m">£0m</span>
+        <span class="stat-label">UK Defence Innovation fund (ring-fenced)</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val" data-count-to="7000" data-count-from="0" data-decimals="0">0</span>
+        <span class="stat-label">New long-range weapons procured</span>
+      </div>
+    </div>
+
+    <ul class="bullets" style="margin-top:1rem">
+      <li><span>At least <strong>6 new munitions factories</strong> to build a domestic production surge capacity.</span></li>
+      <li><span>New <strong>CyberEM Command</strong> stood up under Strategic Command — unifying offensive, defensive and EM operations.</span></li>
+      <li><span>People first: address the <strong>retention and recruitment crisis</strong>; AI-enabled HR; military "gap years" to attract diverse talent.</span></li>
+    </ul>
+
+    <p class="source-cite">Source: SDR 2025, Secretary of State foreword — Reform, Invest, Act; Chapter 4.2; Chapter 7</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STAGE 15 — CLOSE / CREDITS
+     ══════════════════════════════════════════════════════════════ -->
+<section class="stage" id="stage-15" data-index="14" aria-labelledby="s15-h2">
+  <div class="panel">
+    <div class="bracket-bl" aria-hidden="true"></div>
+    <div class="bracket-br" aria-hidden="true"></div>
+
+    <p class="eyebrow">// SECTION 15 &nbsp;·&nbsp; MISSION STATEMENT &amp; CREDITS</p>
+    <h2 id="s15-h2" class="headline" style="font-size:clamp(1.8rem,5vw,3.5rem)">Secure at Home.<br>Strong Abroad.</h2>
+    <div class="hud-divider"></div>
+
+    <p class="standfirst">The Strategic Defence Review 2025 sets out a path from the defence posture of the post-Cold War era to one ready for the threats of the 2030s and beyond. It is a beginning, not an endpoint.</p>
+
+    <footer class="credits-block">
+      <p style="margin-bottom:.75rem;font-family:var(--mono);font-size:.65rem;color:var(--accent);letter-spacing:.12em">// ATTRIBUTION — REQUIRED UNDER OPEN GOVERNMENT LICENCE v3.0</p>
+      <p>Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p>
+      <p>Source: <em>Strategic Defence Review 2025 — Making Britain Safer: secure at home, strong abroad</em>, Ministry of Defence, © Crown copyright 2025.</p>
+      <p style="margin-top:.75rem">
+        <a href="https://www.gov.uk/government/publications/the-strategic-defence-review-2025-making-britain-safer-secure-at-home-strong-abroad/the-strategic-defence-review-2025-making-britain-safer-secure-at-home-strong-abroad" target="_blank" rel="noopener">Read the full official document on GOV.UK →</a>
+      </p>
+      <p style="margin-top:1rem;padding-top:.75rem;border-top:1px solid rgba(53,227,255,.15);color:var(--alert);font-size:.75rem">
+        ⚠ This is an <strong>unofficial interactive summary</strong>, not the official publication. It deliberately omits large amounts of detail. For the complete and authoritative text, read the full Review linked above.
+      </p>
+    </footer>
+
+    <button class="back-top" onclick="document.getElementById('scroll-container').scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><polyline points="2,9 6,3 10,9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      BACK TO TOP
+    </button>
+  </div>
+</section>
+
+</main><!-- end #scroll-container -->
+
+<script>
+(function(){
+  'use strict';
+
+  const container = document.getElementById('scroll-container');
+  const stages = Array.from(document.querySelectorAll('.stage'));
+  const dots = Array.from(document.querySelectorAll('.dot-nav-item'));
+  const progressBar = document.getElementById('progress-bar');
+  const stageCounter = document.getElementById('stage-counter');
+  const scrollCue = document.getElementById('scroll-cue');
+  const TOTAL = stages.length;
+
+  /* ── SCROLL CUE — hide after 6s timer OR on reaching stage 2 ── */
+  let scrollCueHidden = false;
+  function hideScrollCue() {
+    if (!scrollCueHidden) { scrollCueHidden = true; scrollCue.classList.add('hidden'); }
+  }
+  setTimeout(hideScrollCue, 6000);
+
+  /* ── PREFER REDUCED MOTION CHECK ─────────────────────── */
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── INTERSECTION OBSERVER ────────────────────────────── */
+  let currentIndex = 0;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const el = entry.target;
+      if (entry.isIntersecting) {
+        el.classList.add('in-view');
+        // Trigger counters when in view
+        el.querySelectorAll('[data-count-to]').forEach(counter => {
+          if (!counter.dataset.counted) {
+            counter.dataset.counted = '1';
+            animateCounter(counter);
+          }
+        });
+      } else {
+        el.classList.remove('in-view');
+        // Reset counters so they replay
+        el.querySelectorAll('[data-count-to]').forEach(c => {
+          delete c.dataset.counted;
+          const from = parseFloat(c.dataset.countFrom || 0);
+          const dec = parseInt(c.dataset.decimals || 0);
+          const pre = c.dataset.prefix || '';
+          const suf = c.dataset.suffix || '';
+          c.textContent = pre + from.toFixed(dec) + suf;
+        });
+      }
+    });
+  }, { root: container, threshold: 0.35 });
+
+  stages.forEach(s => observer.observe(s));
+
+  /* ── PROGRESS + DOT NAV UPDATE ────────────────────────── */
+  function updateNav(idx) {
+    if (idx === currentIndex && idx !== 0) return;
+    currentIndex = idx;
+    const pct = TOTAL <= 1 ? 100 : (idx / (TOTAL - 1)) * 100;
+    progressBar.style.width = pct + '%';
+    progressBar.setAttribute('aria-valuenow', Math.round(pct));
+    stageCounter.textContent = String(idx + 1).padStart(2,'0') + ' / ' + String(TOTAL).padStart(2,'0');
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  }
+
+  /* ── SCROLL LISTENER ──────────────────────────────────── */
+  let ticking = false;
+  container.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        const scrollTop = container.scrollTop;
+        const viewH = container.clientHeight;
+        // find closest stage centre to viewport centre
+        let best = 0, bestDist = Infinity;
+        stages.forEach((s, i) => {
+          const rect = s.getBoundingClientRect();
+          const ctr = rect.top + rect.height / 2;
+          const dist = Math.abs(ctr - viewH / 2);
+          if (dist < bestDist) { bestDist = dist; best = i; }
+        });
+        updateNav(best);
+        if (best >= 1) hideScrollCue();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, {passive: true});
+
+  /* ── DOT NAV CLICK / KEYBOARD ─────────────────────────── */
+  dots.forEach((dot, i) => {
+    function goTo() {
+      stages[i].scrollIntoView({behavior: prefersReduced ? 'auto' : 'smooth', block: 'start'});
+    }
+    dot.addEventListener('click', goTo);
+    dot.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(); }});
+  });
+
+  /* ── KEYBOARD NAV ─────────────────────────────────────── */
+  document.addEventListener('keydown', e => {
+    const down = ['ArrowDown','PageDown'];
+    const up   = ['ArrowUp','PageUp'];
+    if (e.key === 'End') {
+      e.preventDefault();
+      stages[TOTAL-1].scrollIntoView({behavior: prefersReduced ? 'auto' : 'smooth', block:'start'});
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      stages[0].scrollIntoView({behavior: prefersReduced ? 'auto' : 'smooth', block:'start'});
+    } else if (down.includes(e.key)) {
+      e.preventDefault();
+      const next = Math.min(currentIndex + 1, TOTAL - 1);
+      stages[next].scrollIntoView({behavior: prefersReduced ? 'auto' : 'smooth', block:'start'});
+    } else if (up.includes(e.key)) {
+      e.preventDefault();
+      const prev = Math.max(currentIndex - 1, 0);
+      stages[prev].scrollIntoView({behavior: prefersReduced ? 'auto' : 'smooth', block:'start'});
+    }
+  });
+
+  /* ── SCROLL CUE CLICK ─────────────────────────────────── */
+  scrollCue.addEventListener('click', () => {
+    stages[1].scrollIntoView({behavior: prefersReduced ? 'auto' : 'smooth', block:'start'});
+  });
+
+  /* ── HASH / ANCHOR SUPPORT ────────────────────────────── */
+  if (location.hash) {
+    const target = document.querySelector(location.hash);
+    if (target) setTimeout(() => target.scrollIntoView({behavior:'auto',block:'start'}), 100);
+  }
+
+  /* ── COUNTER ANIMATION ────────────────────────────────── */
+  function animateCounter(el) {
+    if (prefersReduced) {
+      // Just set final value immediately
+      const to = parseFloat(el.dataset.countTo);
+      const dec = parseInt(el.dataset.decimals || 0);
+      const pre = el.dataset.prefix || '';
+      const suf = el.dataset.suffix || '';
+      el.textContent = pre + to.toFixed(dec) + suf;
+      return;
+    }
+    const from = parseFloat(el.dataset.countFrom || 0);
+    const to   = parseFloat(el.dataset.countTo);
+    const dec  = parseInt(el.dataset.decimals || 0);
+    const pre  = el.dataset.prefix || '';
+    const suf  = el.dataset.suffix || '';
+    const dur  = 1400;
+    let start  = null;
+
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function step(ts) {
+      if (!start) start = ts;
+      const elapsed = ts - start;
+      const progress = Math.min(elapsed / dur, 1);
+      const val = from + (to - from) * easeOut(progress);
+      el.textContent = pre + val.toFixed(dec) + suf;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ── INITIAL STATE ────────────────────────────────────── */
+  updateNav(0);
+
+})();
+</script>
+</body>
+</html>
